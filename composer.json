@@ -9,6 +9,7 @@
     "ext-json": "*",
     "ext-openssl": "*",
     "ext-pdo": "*",
+    "ext-zip": "*",
     "firebase/php-jwt": "^7.2"
   },
   "require-dev": {

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace CrewWeaver\Storage;
 
+use DomainException;
 use RuntimeException;
+use Throwable;
 
 class UploadStorage
 {
@@ -32,6 +34,22 @@ class UploadStorage
     /* ============================================================
      * PROTECTED METHODS
      * ============================================================ */
+    protected function _mimeType(string $path): string
+    {
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+        if (!is_string($mime) || !in_array($mime, $this->_allowedMimeTypes, true)) {
+            throw new DomainException('This file type is not permitted.');
+        }
+        return $mime;
+    }
+
+    protected function _writablePath(string $storageName): string
+    {
+        if (!is_dir($this->_path) && !mkdir($this->_path, 0750, true) && !is_dir($this->_path)) {
+            throw new RuntimeException('Upload storage is unavailable.');
+        }
+        return $this->path($storageName);
+    }
 
     /* ============================================================
      * PUBLIC METHODS
@@ -41,12 +59,38 @@ class UploadStorage
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) { throw new RuntimeException('Upload did not complete successfully.'); }
         $size = (int) $file['size'];
         if ($size <= 0 || $size > $this->_maximumBytes) { throw new RuntimeException('Upload exceeds the permitted size.'); }
-        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-        if (!is_string($mime) || !in_array($mime, $this->_allowedMimeTypes, true)) { throw new RuntimeException('This file type is not permitted.'); }
+        $mime = $this->_mimeType($file['tmp_name']);
         $storageName = bin2hex(random_bytes(32));
-        if (!is_dir($this->_path) && !mkdir($this->_path, 0750, true) && !is_dir($this->_path)) { throw new RuntimeException('Upload storage is unavailable.'); }
-        if (!move_uploaded_file($file['tmp_name'], $this->_path . DIRECTORY_SEPARATOR . $storageName)) { throw new RuntimeException('Could not store uploaded file.'); }
+        if (!move_uploaded_file($file['tmp_name'], $this->_writablePath($storageName))) { throw new RuntimeException('Could not store uploaded file.'); }
         return ['storage_name' => $storageName, 'original_name' => basename((string) $file['name']), 'mime_type' => $mime, 'size_bytes' => $size];
+    }
+
+    /** @param resource $source */
+    public function restore(mixed $source, int $size): array
+    {
+        if ($size <= 0 || $size > $this->_maximumBytes) {
+            throw new DomainException('A project attachment exceeds the permitted upload size.');
+        }
+        $name = bin2hex(random_bytes(32));
+        $path = $this->_writablePath($name);
+        $destination = fopen($path, 'xb');
+        if ($destination === false) {
+            throw new RuntimeException('Could not create the imported attachment.');
+        }
+        try {
+            try {
+                $bytes = @stream_copy_to_stream($source, $destination, $size + 1);
+            } finally {
+                fclose($destination);
+            }
+            if ($bytes !== $size) {
+                throw new DomainException('A project attachment is truncated or has the wrong size.');
+            }
+            return ['storage_name' => $name, 'mime_type' => $this->_mimeType($path)];
+        } catch (Throwable $exception) {
+            $this->remove($name);
+            throw $exception;
+        }
     }
 
     public function path(string $storageName): string

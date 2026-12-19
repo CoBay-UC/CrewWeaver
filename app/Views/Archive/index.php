@@ -21,7 +21,15 @@ require __DIR__.'/../Components/page-header.php';
             <tbody data-live-section="archive-results">
             <?php foreach ($projects as $project): ?>
                 <tr>
-                    <td><a href="/projects/<?= (int) $project['id'] ?>"><?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                    <td>
+                        <div class="d-flex flex-column align-items-start gap-2">
+                            <a href="/projects/<?= (int) $project['id'] ?>"><?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?></a>
+                            <?php
+                            $exportProjectId = $project['id'];
+                            require __DIR__.'/../Components/project-export.php';
+                            ?>
+                        </div>
+                    </td>
                     <td><?= htmlspecialchars($project['team_name'] . ($project['sub_team_name'] ? ' · ' . $project['sub_team_name'] : ''), ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="badge cw-status"><?= htmlspecialchars($project['status'], ENT_QUOTES, 'UTF-8') ?></span></td>
                     <td><?= htmlspecialchars((string) $project['archived_at'], ENT_QUOTES, 'UTF-8') ?></td>

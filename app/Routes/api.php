@@ -21,6 +21,8 @@ $router->add('PATCH', '/api/organization/navigation', [$teamApiController, 'upda
 $router->add('GET', '/api/projects', [$projectApiController, 'index']);
 $router->add('GET', '/api/projects/{id}', [$projectApiController, 'show']);
 $router->add('POST', '/api/projects', [$projectApiController, 'create']);
+$router->add('GET', '/api/projects/{id}/export', [$projectTransferController, 'export'], ['rate_limit_max' => 20]);
+$router->add('POST', '/api/projects/import', [$projectTransferController, 'import'], ['rate_limit_max' => 10]);
 $router->add('PATCH', '/api/projects/{id}', [$projectApiController, 'update']);
 $router->add('DELETE', '/api/projects/{id}', [$projectApiController, 'delete']);
 $router->add('POST', '/api/projects/{id}/archive', [$projectApiController, 'archive']);

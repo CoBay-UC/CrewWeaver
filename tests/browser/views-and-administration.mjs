@@ -264,8 +264,14 @@ try {
     const directTaskId = Number(await page.locator('[data-project-tasks]').getByRole('button', {name: new RegExp(marker + ' direct task')}).getAttribute('data-task-open'));
     await taskModal.locator('.modal-footer').getByRole('button', {name: 'Close'}).click();
     await taskModal.waitFor({state: 'hidden'});
+    const projectOptions = page.getByRole('button', {name: 'Project Options', exact: true});
+    await projectOptions.click();
     await page.getByRole('button', {name: 'Copy', exact: true}).click();
     const copyEditor = page.getByRole('dialog', {name: 'Copy project'});
+    await copyEditor.getByRole('button', {name: 'Cancel', exact: true}).click();
+    assert.equal(await projectOptions.evaluate(button => button === document.activeElement), true);
+    await projectOptions.click();
+    await page.getByRole('button', {name: 'Copy', exact: true}).click();
     await copyEditor.getByLabel('Project title').fill(marker + ' copy');
     await copyEditor.getByRole('button', {name: 'Copy project'}).click();
     await page.getByRole('heading', {name: marker + ' copy'}).waitFor();
@@ -275,10 +281,13 @@ try {
     await editEditor.getByLabel('Project title').fill(marker + ' renamed copy');
     await editEditor.getByRole('button', {name: 'Save changes'}).click();
     await page.getByRole('heading', {name: marker + ' renamed copy', exact: true}).waitFor();
+    await projectOptions.click();
     await page.getByRole('button', {name: 'Archive', exact: true}).click();
     const archiveDialog = page.getByRole('dialog', {name: 'Archive project'});
     await archiveDialog.getByRole('button', {name: 'Cancel'}).click();
     assert.ok(page.url().endsWith('/projects/' + copiedProjectId));
+    await until(() => projectOptions.evaluate(button => button === document.activeElement));
+    await projectOptions.click();
     await page.getByRole('button', {name: 'Archive', exact: true}).click();
     await archiveDialog.getByRole('button', {name: 'Archive', exact: true}).click();
     await page.waitForURL('**/archive');
@@ -419,6 +428,7 @@ try {
     assert.equal(archivedTask.permissions.edit, false);
     assert.equal((await mutate('/api/projects/' + doomedId, 'DELETE', {confirmation: 'incorrect'})).status(), 422);
     await open('/projects/' + doomedId);
+    await projectOptions.click();
     await page.getByRole('button', {name: 'Delete project', exact: true}).click();
     const projectDelete = page.getByRole('dialog', {name: 'Delete project'});
     const deleteProject = projectDelete.getByRole('button', {name: 'Permanently delete'});
