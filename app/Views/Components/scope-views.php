@@ -9,3 +9,9 @@
            <?= $activeView === $path ? 'aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach; ?>
 </nav>
+<?php
+if ($scopeType === 'project') {
+    $exportProjectId = $scopeId;
+    require __DIR__.'/project-export.php';
+}
+?>

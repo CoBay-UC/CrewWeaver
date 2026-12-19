@@ -6,32 +6,63 @@ $heading=$project['title'];
 $description=$project['description'];
 $eyebrow=trim($project['team_name'].' · '.($project['sub_team_name']??''),' ·');
 $scopeUrl = $project['sub_team_id'] ? '/sub-teams/' . (int) $project['sub_team_id'] : '/teams/' . (int) $project['team_id'];
-$management = '';
-if ($canManageScope) {
-    ob_start();
-    ?>
-    <button type="button" class="btn btn-outline-secondary" data-project-copy="<?= (int) $project['id'] ?>"
-            data-team-id="<?= (int) $project['team_id'] ?>" data-sub-team-id="<?= (int) $project['sub_team_id'] ?>"
-            data-scope-name="<?= htmlspecialchars($eyebrow, ENT_QUOTES, 'UTF-8') ?>"
-            data-project-title="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>">Copy</button>
-    <?php if (!$project['is_archived']): ?>
-        <button type="button" class="btn btn-outline-secondary" data-project-edit="<?= (int) $project['id'] ?>"
-                data-project-version="<?= (int) $project['version'] ?>"
-                data-project-title="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"
-                data-project-description="<?= htmlspecialchars((string) $project['description'], ENT_QUOTES, 'UTF-8') ?>"
-                data-scope-name="<?= htmlspecialchars($eyebrow, ENT_QUOTES, 'UTF-8') ?>">Edit project</button>
-        <button type="button" class="btn btn-outline-danger" data-project-archive="<?= (int) $project['id'] ?>">Archive</button>
-    <?php else: ?>
-        <button type="button" class="btn btn-outline-primary" data-project-restore="<?= (int) $project['id'] ?>">Restore</button>
-    <?php endif; ?>
-    <button type="button" class="btn btn-outline-danger" data-project-delete="<?= (int) $project['id'] ?>"
+$projectId = (int) $project['id'];
+ob_start();
+?>
+<div class="dropdown">
+    <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="project-options-toggle" data-bs-toggle="dropdown"
+            aria-expanded="false" aria-controls="project-options-menu">Project Options</button>
+    <ul class="dropdown-menu" id="project-options-menu" aria-labelledby="project-options-toggle">
+        <li>
+            <?php
+            $exportProjectId = $projectId;
+            $exportInMenu = true;
+            require __DIR__.'/../Components/project-export.php';
+            ?>
+        </li>
+        <?php if ($canManageScope): ?>
+            <li>
+                <button type="button" class="dropdown-item" data-project-copy="<?= $projectId ?>"
+                        data-team-id="<?= (int) $project['team_id'] ?>" data-sub-team-id="<?= (int) $project['sub_team_id'] ?>"
+                        data-scope-name="<?= htmlspecialchars($eyebrow, ENT_QUOTES, 'UTF-8') ?>"
+                        data-project-title="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>">
+                    <i class="bi bi-copy me-2" aria-hidden="true"></i>Copy
+                </button>
+            </li>
+            <li>
+                <?php if ($project['is_archived']): ?>
+                    <button type="button" class="dropdown-item" data-project-restore="<?= $projectId ?>">
+                        <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Restore
+                    </button>
+                <?php else: ?>
+                    <button type="button" class="dropdown-item" data-project-archive="<?= $projectId ?>">
+                        <i class="bi bi-archive me-2" aria-hidden="true"></i>Archive
+                    </button>
+                <?php endif; ?>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <button type="button" class="dropdown-item text-danger" data-project-delete="<?= $projectId ?>"
+                        data-project-title="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"
+                        data-delete-phrase="<?= htmlspecialchars(ScopeDeletionRepository::CONFIRMATION, ENT_QUOTES, 'UTF-8') ?>"
+                        data-scope-url="<?= htmlspecialchars($scopeUrl, ENT_QUOTES, 'UTF-8') ?>">
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete project
+                </button>
+            </li>
+        <?php endif; ?>
+    </ul>
+</div>
+<?php if ($canManageScope && !$project['is_archived']): ?>
+    <button type="button" class="btn btn-outline-secondary" data-project-edit="<?= $projectId ?>"
+            data-project-version="<?= (int) $project['version'] ?>"
             data-project-title="<?= htmlspecialchars($project['title'], ENT_QUOTES, 'UTF-8') ?>"
-            data-delete-phrase="<?= htmlspecialchars(ScopeDeletionRepository::CONFIRMATION, ENT_QUOTES, 'UTF-8') ?>"
-            data-scope-url="<?= htmlspecialchars($scopeUrl, ENT_QUOTES, 'UTF-8') ?>">Delete project</button>
-    <?php
-    $management = ob_get_clean();
-}
-$actions=$management.'<a class="btn btn-outline-secondary" href="/gantt/project/'.(int)$project['id'].'"><i class="bi bi-bar-chart-steps me-2"></i>Gantt</a><a class="btn btn-primary" href="/boards/project/'.(int)$project['id'].'"><i class="bi bi-kanban me-2"></i>Kanban</a>';
+            data-project-description="<?= htmlspecialchars((string) $project['description'], ENT_QUOTES, 'UTF-8') ?>"
+            data-scope-name="<?= htmlspecialchars($eyebrow, ENT_QUOTES, 'UTF-8') ?>">Edit project</button>
+<?php endif; ?>
+<a class="btn btn-outline-secondary" href="/gantt/project/<?= $projectId ?>"><i class="bi bi-bar-chart-steps me-2"></i>Gantt</a>
+<a class="btn btn-primary" href="/boards/project/<?= $projectId ?>"><i class="bi bi-kanban me-2"></i>Kanban</a>
+<?php
+$actions = ob_get_clean();
 require __DIR__.'/../Components/page-header.php';
 ?>
 <span data-project-page="<?= htmlspecialchars($scopeUrl, ENT_QUOTES, 'UTF-8') ?>" hidden></span>

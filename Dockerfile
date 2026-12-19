@@ -11,10 +11,12 @@ RUN npm ci --omit=dev --ignore-scripts
 FROM php:8.3-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libcurl4-openssl-dev libicu-dev unzip \
-    && docker-php-ext-install curl intl pdo_mysql \
+    && apt-get install -y --no-install-recommends libcurl4-openssl-dev libicu-dev libzip-dev unzip \
+    && docker-php-ext-install curl intl pdo_mysql zip \
     && a2enmod headers rewrite \
     && rm -rf /var/lib/apt/lists/*
+
+RUN printf 'upload_max_filesize=128M\npost_max_size=130M\n' > "$PHP_INI_DIR/conf.d/project-transfer.ini"
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf

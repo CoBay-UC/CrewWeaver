@@ -1,6 +1,7 @@
 import {api} from './api.js';
 import {openTask, saveCurrentTask} from './task-dialog.js';
 import './project-actions.js';
+import './project-transfer.js';
 import './workspace-sync.js';
 
 document.addEventListener('click', event => {

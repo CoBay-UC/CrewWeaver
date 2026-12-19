@@ -9,12 +9,17 @@ if ($canManageScope): ?>
     <button type="button" class="btn btn-outline-primary" data-project-create
             data-team-id="<?= (int) $scope['team_id'] ?>" data-sub-team-id="<?= $scopeId ?>"
             data-scope-name="<?= htmlspecialchars($scope['name'], ENT_QUOTES, 'UTF-8') ?>">New Project</button>
+    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#projectImport">Import project</button>
 <?php endif;
 require __DIR__.'/../Components/scope-views.php';
 $actions = ob_get_clean();
 require __DIR__.'/../Components/page-header.php';
 if ($canManageScope) {
     require __DIR__.'/../Components/project-editor.php';
+    $importTeamId = (int) $scope['team_id'];
+    $importSubTeamId = $scopeId;
+    $importScopeName = $scope['name'];
+    require __DIR__.'/../Components/project-import.php';
 }
 require __DIR__.'/../Components/countdowns.php';
 ?>

@@ -61,3 +61,9 @@ OIDC token validation allows 60 seconds of clock skew by default after a local P
 - Replacement commit is atomic and covers project/task/milestone assignments and ownership history, but the initial endpoint is limited to global administrators. Enabling team/sub-team administrators requires filtering every preview/commit query to the caller's authorized scope.
 - Internal assignment/ownership/comment/mention notifications are persistent. Deadline/overdue generation has no bundled scheduler because the deployment scheduler policy was not specified; a periodic command/delivery adapter remains future work.
 
+## Project ZIP transfer
+
+- The transfer format includes one project and its owned records. Source scope IDs, users, assignments, ownership and audit history, notifications, external task dependencies, and inherited schedules and dates are excluded. Comments and research keep their text and timestamps with historical authorship displayed through the existing anonymous fallback. Existing uploads are task-scoped and may also reference a comment or research item.
+- The import allocates new database IDs, remaps internal references and reuses destination tags by slug. The initiating user is recorded as the importer. Saved schedule values and actual dates are preserved, and future recalculations use the imported project calendar if present or the destination's inherited calendar.
+- The service reads only the declared ZIP entries and stores attachments under new randomized names using the existing MIME and size policy. Files are checked before persistence and removed when the import fails. Database records and the import audit entry commit together. The feature uses the existing schema.
+- The project overview groups export and authorized project actions under Project Options. An archived project shows Restore in the same menu. Import starts from the destination team or sub-team page so the receiving scope is explicit.

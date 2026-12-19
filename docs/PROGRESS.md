@@ -45,6 +45,16 @@ The live-deployment follow-up covers task loading, the three schedule views, sco
 | 2026-11-25 | Dashboard activity titles | The seeded browser suite verified the affected task name and status transition, and verified that archived or deleted project and Important Date entries kept their titles. PHP and JavaScript syntax checks passed, along with 22 PHPUnit tests and 69 assertions. |
 | 2026-11-25 | Dashboard project context | The browser suite verified `[Sub-team]::[Project]` on project and task activity and `[Project]` for a direct team project. PHP and JavaScript syntax checks passed, alongside 22 PHPUnit tests and 69 assertions. |
 
+## Project ZIP transfer
+
+- Complete. Project overviews export a versioned ZIP. Scoped administrators can import it into a destination team or sub-team. The feature uses the existing schema.
+- PHPUnit passed 26 tests with 94 assertions. PHP lint, JavaScript syntax checks, and strict Composer validation passed.
+- A PHP 8.3 Apache image built successfully. Both isolated MariaDB 11.4 instances passed health checks after fresh migrations. The browser transfer test verified active and archived projects, destination scope, new IDs, internal dependencies, byte-for-byte attachment downloads, and rejection of invalid ZIPs, missing CSRF tokens, and unauthorized imports. Direct export for a pending member returned HTTP 403. The existing desktop and mobile browser suite also passed.
+- Additional MariaDB checks verified tag links, project-specific dates and calendars, and comment and research attachment remapping. An induced attachment insert failure rolled back the import and removed its staged files.
+- Export is visible in the project Overview, Kanban, Gantt, Calendar, and Archive. Browser checks covered all five entry points, both import entry points, the cross-team reader, and the Archive button at a 390 px viewport. The transfer and existing desktop and mobile browser suites passed along with PHPUnit and syntax checks.
+- Rebuilt and recreated the local web service on port 20123. The prior image returned HTTP 404 for export. The new container passed its health check and both transfer routes returned HTTP 401 without a session. The database container and persistent volume identities were verified before and after the web upgrade.
+- Project Options is deployed on the local project overview. The browser suites verified keyboard access, focus after canceling Copy and Archive, ZIP transfer, role-specific actions, and project deletion with confirmation. All 26 PHPUnit tests and PHP and JavaScript syntax checks passed. The rebuilt local web service passed its health check.
+
 ## Known issues
 
 - The local Docker deployment passed the health and login redirect checks above. Broader persistence and rollback coverage remains pending.

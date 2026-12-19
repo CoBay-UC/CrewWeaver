@@ -12,6 +12,10 @@ function localToday() {
         .map(part => String(part).padStart(2, '0')).join('-');
 }
 
+function dialogFocusTarget(button) {
+    return button.closest('.dropdown')?.querySelector('[data-bs-toggle="dropdown"]') ?? button;
+}
+
 function bindEditor(dialog, selector, prepare, save, onSave) {
     if (!dialog) return;
     const form = dialog.querySelector('form');
@@ -30,6 +34,7 @@ function bindEditor(dialog, selector, prepare, save, onSave) {
         errorBox.hidden = true;
         errorBox.textContent = '';
         prepare(form, button);
+        dialogFocusTarget(button).focus();
         dialog.showModal();
     });
     cancelButtons.forEach(button => button.addEventListener('click', () => dialog.close()));
@@ -158,7 +163,7 @@ document.addEventListener('click', async event => {
         const archiving = Boolean(trigger.dataset.projectArchive);
         const verb = deleting ? 'Delete' : archiving ? 'Archive' : 'Restore';
         if (!await confirmAction({
-            trigger,
+            trigger: dialogFocusTarget(trigger),
             title: verb + ' project',
             message: deleting ? `Permanently delete “${trigger.dataset.projectTitle}” and all its tasks, files, comments, and Important Dates?`
                 : archiving ? 'Archive this project and remove it from active views?' : 'Restore this project to active views?',

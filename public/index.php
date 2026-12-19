@@ -16,6 +16,7 @@ use CrewWeaver\Controllers\MembershipApiController;
 use CrewWeaver\Controllers\NotificationApiController;
 use CrewWeaver\Controllers\PageController;
 use CrewWeaver\Controllers\ProjectApiController;
+use CrewWeaver\Controllers\ProjectTransferController;
 use CrewWeaver\Controllers\TaskApiController;
 use CrewWeaver\Controllers\TeamApiController;
 use CrewWeaver\Controllers\VisualizationApiController;
@@ -39,6 +40,7 @@ use CrewWeaver\Models\OrganizationSettingsRepository;
 use CrewWeaver\Models\PermissionRepository;
 use CrewWeaver\Models\ProjectCopyRepository;
 use CrewWeaver\Models\ProjectRepository;
+use CrewWeaver\Models\ProjectTransferRepository;
 use CrewWeaver\Models\RateLimitRepository;
 use CrewWeaver\Models\ReplacementRepository;
 use CrewWeaver\Models\ScheduleRepository;
@@ -50,6 +52,8 @@ use CrewWeaver\Models\VisualizationRepository;
 use CrewWeaver\Models\WorkspaceRevisionRepository;
 use CrewWeaver\Scheduling\SchedulingService;
 use CrewWeaver\Storage\UploadStorage;
+use CrewWeaver\Storage\ProjectPackage;
+use CrewWeaver\Storage\ProjectPackageManifest;
 use CrewWeaver\Storage\ScopeFileCleanup;
 
 $rootPath = dirname(__DIR__);
@@ -103,6 +107,12 @@ $teamApiController = new TeamApiController(
     $scopeDeletions, $scopeFileCleanup
 );
 $projectApiController = new ProjectApiController($projects, $copies, $scheduling, $authentication, $authorization, $activity, $scopeDeletions, $scopeFileCleanup);
+$projectTransferController = new ProjectTransferController(
+    new ProjectPackage(new ProjectTransferRepository($pdo, $activity), new ProjectPackageManifest(), $storage),
+    $teams,
+    $authentication,
+    $authorization
+);
 $taskApiController = new TaskApiController($tasks, $scheduling, $authentication, $authorization, $activity, $notifications, $attachments);
 $visualizationApiController = new VisualizationApiController($visualization, $dates);
 $dateApiController = new ImportantDateApiController($dates, $authentication, $authorization, $teams, $activity);
