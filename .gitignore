@@ -9,3 +9,12 @@
 /.idea/
 /.vscode/
 !.gitkeep
+/.git/
+/.phpunit.cache/
+/tests/
+/AGENTS.md/
+/phpunit.xml
+/PROJECT_SPECIFICATION.md
+/composer.lock
+/storage/cache/*
+!/storage/cache/.gitkeep
